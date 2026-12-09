@@ -3,7 +3,7 @@ package com.robowatch.temperature;
 import java.util.Objects;
 
 public final class SafetyMonitor {
-    private final thresholdC;
+    private final double thresholdC;
     private final TemperatureAlertStrategy alertStrategy;
 
     public SafetyMonitor(double thresholdC, TemperatureAlertStrategy alertStrategy){
@@ -19,7 +19,7 @@ public final class SafetyMonitor {
         if (!Double.isFinite(temperatureC)){
             throw new IllegalArgumentException("Temperature must be a finite Celsius value.");
         }
-        return alert.Strategy.isOverheating(temperatureC, thresholdC);
+        return alertStrategy.isOverheating(temperatureC, thresholdC);
     }
 }
 
