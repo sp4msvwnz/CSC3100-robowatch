@@ -24,3 +24,8 @@ For this particular task, We would define the five states of a robot: IDLE, OBJE
     - PICKING UP --> in this state the robot is ready and beginning to pickup the object that was previously detected and that the IDLE was ready to change.
     - PLACING --> In this state the robot had already detected the object and then pickup the object, then the robot is going to place the object in the desired location
     - STOPPED --> the last state and the most obvious one because after placing the object, or not detecting any object, or no picking up, the IDLE would request immediate stopped, and then it woudl reset.
+
+# Task 90 --> was a duplicate from #Task 31
+
+Meaning, the allowed arm-state transitions were already executed and implemented as part of task #31; Implementation utilizes the ArmTransitionPolicy interface and TransitionsRules class to define and validate permitted state changes
+
