@@ -21,13 +21,13 @@ class MqttSensorSubscriberTest {
         subscriber.acceptTemperature(25);
         assertThrows(IllegalArgumentException.class, () -> subscriber.acceptProximity(-1));
         assertThrows(IllegalArgumentException.class, () -> subscriber.acceptTemperature(Double.NaN));
-        assertEquals(new RobotStatus(10.0, 25.0, true), subscriber.status());
+        assertEquals(new RobotStatus(10.0, 25.0, true, 1, 1), subscriber.status());
         subscriber.connectionChanged(false);
         assertFalse(subscriber.status().connected());
     }
 
     @Test
-    void observersReceiveChangesButNotInvalidOrUnchangedUpdates() {
+    void observersReceiveEveryValidSampleIncludingRepeatedValues() {
         MqttSensorSubscriber subscriber = new MqttSensorSubscriber();
         List<RobotStatus> updates = new ArrayList<>();
         PropertyChangeListener observer = event -> updates.add((RobotStatus) event.getNewValue());
@@ -37,6 +37,7 @@ class MqttSensorSubscriberTest {
         assertThrows(IllegalArgumentException.class, () -> subscriber.acceptTemperature(Double.NaN));
         subscriber.removeStatusListener(observer);
         subscriber.acceptTemperature(26);
-        assertEquals(List.of(new RobotStatus(null, 25.0, false)), updates);
+        assertEquals(List.of(new RobotStatus(null, 25.0, false, 0, 1),
+                new RobotStatus(null, 25.0, false, 0, 2)), updates);
     }
 }

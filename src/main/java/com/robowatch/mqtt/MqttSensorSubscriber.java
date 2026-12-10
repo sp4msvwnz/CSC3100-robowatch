@@ -25,15 +25,18 @@ public final class MqttSensorSubscriber {
     }
 
     public synchronized void connectionChanged(boolean connected) {
-        update(new RobotStatus(status.proximity(), status.temperatureC(), connected));
+        update(new RobotStatus(status.proximity(), status.temperatureC(), connected,
+                status.proximityRevision(), status.temperatureRevision()));
     }
 
     public synchronized void acceptProximity(double proximity) {
-        update(new RobotStatus(proximity, status.temperatureC(), status.connected()));
+        update(new RobotStatus(proximity, status.temperatureC(), status.connected(),
+                Math.incrementExact(status.proximityRevision()), status.temperatureRevision()));
     }
 
     public synchronized void acceptTemperature(double temperatureC) {
-        update(new RobotStatus(status.proximity(), temperatureC, status.connected()));
+        update(new RobotStatus(status.proximity(), temperatureC, status.connected(),
+                status.proximityRevision(), Math.incrementExact(status.temperatureRevision())));
     }
 
     private void update(RobotStatus next) {
