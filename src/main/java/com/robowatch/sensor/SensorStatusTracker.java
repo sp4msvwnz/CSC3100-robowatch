@@ -28,6 +28,10 @@ public final class SensorStatusTracker {
         return lastReading;
     }
 
+    public synchronized void clear() {
+        lastReading = null;
+    }
+
     public synchronized SensorReadingStatus status(Instant now, boolean connected) {
         Objects.requireNonNull(now, "now");
         if (!connected || lastReading == null || now.isBefore(lastReading.receivedAt())) {

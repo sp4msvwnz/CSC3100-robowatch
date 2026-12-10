@@ -9,3 +9,7 @@ missing readings, disconnected sensors, and future-dated readings are unavailabl
 The transport must supply the receipt time and connection state, and consumers
 must block pickup unless both required readings are current. MQTT parsing,
 dashboard wiring, and automatic connection monitoring are not implemented here.
+
+`SensorSnapshot` is the shared point-in-time contract for the integrated
+workflow. The tracker can be cleared on connection loss so a reconnect cannot
+make an old reading current without receiving a new sample.

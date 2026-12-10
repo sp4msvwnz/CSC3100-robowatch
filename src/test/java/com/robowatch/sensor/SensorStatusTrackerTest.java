@@ -22,5 +22,7 @@ class SensorStatusTrackerTest {
         assertThrows(IllegalArgumentException.class, () -> tracker.accept(SensorDataValidator.temperature(Double.NaN, now)));
         assertThrows(IllegalArgumentException.class, () -> tracker.accept(SensorDataValidator.proximity(4, now.minusSeconds(1))));
         assertEquals(reading, tracker.lastReading());
+        tracker.clear();
+        assertEquals(SensorReadingStatus.UNAVAILABLE, tracker.status(now, true));
     }
 }
