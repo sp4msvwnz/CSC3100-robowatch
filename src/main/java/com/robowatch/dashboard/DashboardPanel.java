@@ -1,5 +1,7 @@
 package com.robowatch.dashboard;
 
+import com.robowatch.temperature.SafetyMonitor;
+import com.robowatch.temperature.ThresholdAlertStrategy;
 import java.awt.GridLayout;
 import java.util.Objects;
 import javax.swing.JLabel;
@@ -13,13 +15,14 @@ public final class DashboardPanel extends JPanel {
     private final JLabel detection = new JLabel();
     private final JLabel count = new JLabel();
     private final JLabel warning = new JLabel();
-    private final double temperatureThresholdC;
+    private final SafetyMonitor temperatureSafety;
 
     public DashboardPanel(double temperatureThresholdC) {
-        if (!Double.isFinite(temperatureThresholdC)) {
-            throw new IllegalArgumentException("Temperature threshold must be finite");
-        }
-        this.temperatureThresholdC = temperatureThresholdC;
+        this(new SafetyMonitor(temperatureThresholdC, new ThresholdAlertStrategy()));
+    }
+
+    public DashboardPanel(SafetyMonitor temperatureSafety) {
+        this.temperatureSafety = Objects.requireNonNull(temperatureSafety, "temperatureSafety");
         setLayout(new GridLayout(0, 1));
         add(connection);
         add(proximity);
@@ -41,13 +44,21 @@ public final class DashboardPanel extends JPanel {
 
     private void showStatus(DashboardStatus status) {
         connection.setText("Connection: " + (status.connected() ? "Connected" : "Disconnected"));
-        proximity.setText("Proximity: " + (status.proximity() == null ? "Unavailable" : status.proximity()));
-        temperature.setText("Temperature: " + (status.temperatureC() == null ? "Unavailable" : status.temperatureC() + " C"));
+        proximity.setText("Proximity: " + formatReading(status.proximity(), status.proximityState(), ""));
+        temperature.setText("Temperature: " + formatReading(status.temperatureC(), status.temperatureState(), " C"));
         detection.setText("Object detected: " + (status.objectDetected() == null ? "Unknown" : status.objectDetected() ? "Yes" : "No"));
         count.setText("Detection events: " + status.detectionCount());
-        warning.setText(status.temperatureC() != null && status.temperatureC() > temperatureThresholdC
-                ? "WARNING: Overheating"
-                : !status.connected() || status.temperatureC() == null
-                        ? "Temperature warning: Unknown" : "Temperature warning: None");
+        warning.setText(status.temperatureState() != DashboardStatus.ReadingState.CURRENT
+                ? "Temperature warning: Unknown"
+                : temperatureSafety.isOverheating(status.temperatureC())
+                        ? "WARNING: Overheating" : "Temperature warning: None");
+    }
+
+    private String formatReading(Double value, DashboardStatus.ReadingState state, String unit) {
+        return switch (state) {
+            case CURRENT -> value + unit;
+            case STALE -> "Stale (last: " + value + unit + ")";
+            case UNAVAILABLE -> "Unavailable";
+        };
     }
 }
