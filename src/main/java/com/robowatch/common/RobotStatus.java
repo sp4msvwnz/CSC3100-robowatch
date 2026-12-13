@@ -42,6 +42,32 @@ public class RobotStatus {
 		/* timestamp */ 
 		this.timestamp = null;
 	}
+	
+	/* Getters */
+
+	public Double getDistance() {
+		return distance;
+	}
+
+	public Double getTemperature() {
+		return temperature;
+	}
+
+	public boolean isObjectDetected() {
+		return objectDetected;
+	}
+
+	public ArmState getArmState() {
+		return armState;
+	}
+
+	public SafetyState getSafetyState() {
+		return safetyState;
+	}
+
+	public Instant getTimestamp() {
+		return timestamp;
+	}
 
 }
 
