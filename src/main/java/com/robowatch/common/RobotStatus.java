@@ -14,12 +14,13 @@ import java.time.Instant;
 
 public class RobotStatus {
 	
-	private Double distance;
-	private Double temperature;
-	private boolean objectDetected;
-	private ArmState armState;
-	private SafetyState safetyState;
-	private Instant timestamp;
+	private final Double distance;
+	private final Double temperature;
+	private final boolean objectDetected;
+	private final ArmState armState;
+	private final SafetyState safetyState;
+	private final Instant timestamp;
+/*Note: I realize that `final` prevents from being reassigned... cant modify */
 
 
 
