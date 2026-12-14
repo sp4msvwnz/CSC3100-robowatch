@@ -14,13 +14,12 @@ import java.time.Instant;
 
 public class RobotStatus {
 	
-	private final Double distance;
-	private final Double temperature;
-	private final boolean objectDetected;
-	private final ArmState armState;
-	private final SafetyState safetyState;
-	private final Instant timestamp;
-/*Note: I realize that `final` prevents from being reassigned... cant modify */
+	private  Double distance;
+	private  Double temperature;
+	private  boolean objectDetected;
+	private  ArmState armState;
+	private  SafetyState safetyState;
+	private  Instant timestamp;
 
 
 
@@ -68,6 +67,22 @@ public class RobotStatus {
 
 	public Instant getTimestamp() {
 		return timestamp;
+	}
+
+	public void updateStatus(
+			Double distance,
+			Double temperature,
+			boolean objectDetected,
+			ArmState armState,
+			SafetyState safetyState,
+			Instant timestamp) {
+
+		this.distance = distance;
+		this.temperature = temperature;
+		this.objectDetected = objectDetected;
+		this.armState = java.util.Objects.requireNonNull(armState);
+		this.safetyState = java.util.Objects.requireNonNull(safetyState);
+		this.timestamp = timestamp;
 	}
 
 }
