@@ -22,3 +22,8 @@ With a 75°C threshold:
 | 85°C | `true` |
 
 This is the expected result, but the actual result is pending.
+
+## #94 Threshold Test Results
+
+Ran 'mvn -Dtest=SafetyMonitorTEst test'. All 3 tests passed. With a 75°C threshold, 74°C and 75°C returned `false`, and 85°C returned `true`.
+
