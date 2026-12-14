@@ -324,8 +324,8 @@ Which, UML diagram documents the relationships and responsibilities involved in 
 | RobotStatusStore | Java class | status && Observers |
 
 
-##### Class Diagram
-
+### Class Diagram
+![Story #7 UML Class Diagram](./Story%237.jpg)
 
 
 
