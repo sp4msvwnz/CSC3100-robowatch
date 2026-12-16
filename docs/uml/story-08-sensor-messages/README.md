@@ -14,3 +14,37 @@ $\color{#A3B18A}{\text{Technologies:}}$ _Java@17.0_ | _Maven_ | _JUnit@5.0_ | _A
 ---
 
  $\LARGE\color{#A3B18A}{\text{OVERVIEW}}$
+
+
+
+---
+
+### Task #34 - Sensor Message Information
+
+#### Proximity Message
+    - Value: double - Proximity Measurement
+    - ReceiveAt: instant - Timestamp
+    - Must be finite
+    - Timestamp =/ null
+
+#### Temperature Message
+    - Value: double - temperature measurement
+    - ReceiveAt: instant - Timestamp
+    - Must be finite, negative values are allowed
+    - Timestamp =/ NULL
+
+### Existing implementation
+
+    - SensorReading.java:: alreeady stores sensor values and timestamps
+    - SensorDataValidator.java : already provides seprate validation methods for proximity and temperature
+    - Reused 
+
+### Proposed MQTT format
+    - JSON --> Value | Timestamp
+    - Sensor type (identified) by the MQTT
+
+### Pending 
+    - MQTT topic names
+    - JSON field names | timestamp and its semantics
+    - Measurements units
+
