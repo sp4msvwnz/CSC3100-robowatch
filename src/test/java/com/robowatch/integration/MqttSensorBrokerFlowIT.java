@@ -19,6 +19,11 @@ import javax.swing.JLabel;
 import javax.swing.SwingUtilities;
 import org.junit.jupiter.api.Test;
 
+/**
+ * Tests the Docker MQTT simulator's data path to the dashboard.
+ *
+ * @author Omar C
+ */
 class MqttSensorBrokerFlowIT {
     @Test
     void dockerSimulatorMessagesReachSwingDashboard() throws Exception {

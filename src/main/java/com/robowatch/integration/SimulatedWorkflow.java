@@ -24,6 +24,8 @@ import java.util.function.Consumer;
 
 /**
  * Coordinates simulated input only. This is not a real-time or hardware safety controller.
+ *
+ * @author Omar C
  */
 public final class SimulatedWorkflow implements AutoCloseable {
     private final MqttSensorSubscriber subscriber;

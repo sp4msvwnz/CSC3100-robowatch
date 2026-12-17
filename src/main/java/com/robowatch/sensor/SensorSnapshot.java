@@ -2,7 +2,12 @@ package com.robowatch.sensor;
 
 import java.util.Objects;
 
-/** A point-in-time view; retained readings are not necessarily current. */
+/**
+ * Captures sensor readings and their status at a point in time.
+ * Retained readings are not necessarily current.
+ *
+ * @author Omar C
+ */
 public record SensorSnapshot(SensorReading proximity, SensorReadingStatus proximityStatus,
                              SensorReading temperature, SensorReadingStatus temperatureStatus,
                              boolean connected, Boolean objectDetected, long detectionCount) {

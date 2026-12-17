@@ -8,6 +8,11 @@ import javax.swing.JLabel;
 import javax.swing.SwingUtilities;
 import org.junit.jupiter.api.Test;
 
+/**
+ * Tests dashboard readings and warning displays.
+ *
+ * @author Omar C
+ */
 class DashboardPanelTest {
     @Test
     void showsUnavailableThenUpdatesAndWarnsAtConfiguredThreshold() throws Exception {

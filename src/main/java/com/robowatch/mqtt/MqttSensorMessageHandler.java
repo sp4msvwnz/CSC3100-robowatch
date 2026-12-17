@@ -3,6 +3,11 @@ package com.robowatch.mqtt;
 import java.util.Objects;
 import java.util.function.Consumer;
 
+/**
+ * Validates and routes MQTT sensor messages to the subscriber.
+ *
+ * @author Omar C
+ */
 public final class MqttSensorMessageHandler {
     public static final String PROXIMITY_TOPIC = "robowatch/sensors/proximity";
     public static final String TEMPERATURE_TOPIC = "robowatch/sensors/temperature";

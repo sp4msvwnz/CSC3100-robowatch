@@ -14,6 +14,11 @@ import org.eclipse.paho.client.mqttv3.MqttMessage;
 import org.eclipse.paho.client.mqttv3.MqttClient;
 import org.eclipse.paho.client.mqttv3.persist.MemoryPersistence;
 
+/**
+ * Connects to an MQTT broker and subscribes to sensor updates.
+ *
+ * @author Omar C
+ */
 public final class MqttSensorBrokerClient implements AutoCloseable {
     private final MqttAsyncClient client;
     private final MqttSensorSubscriber subscriber;

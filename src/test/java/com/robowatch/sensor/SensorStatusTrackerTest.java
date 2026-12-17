@@ -7,6 +7,11 @@ import java.time.Duration;
 import java.time.Instant;
 import org.junit.jupiter.api.Test;
 
+/**
+ * Tests sensor reading freshness and validation.
+ *
+ * @author Omar C
+ */
 class SensorStatusTrackerTest {
     @Test
     void tracksFreshnessAndPreservesLastValidReading() {

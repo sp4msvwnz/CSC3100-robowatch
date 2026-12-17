@@ -20,6 +20,11 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
 
+/**
+ * Starts the MQTT-connected Swing dashboard.
+ *
+ * @author Omar C
+ */
 public final class DashboardApp {
     private static final String DEFAULT_BROKER_URI = "tcp://localhost:1883";
     private static final double DEFAULT_PICKUP_RANGE = 10;

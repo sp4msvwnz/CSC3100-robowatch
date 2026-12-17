@@ -1,5 +1,10 @@
 package com.robowatch.sensor;
 
+/**
+ * Validates and creates proximity and temperature readings.
+ *
+ * @author Omar C
+ */
 public final class SensorDataValidator {
     private SensorDataValidator() {
     }

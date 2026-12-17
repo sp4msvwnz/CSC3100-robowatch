@@ -4,6 +4,8 @@ import java.util.Objects;
 
 /**
  * Snapshot supplied by the workflow. Retained values may be stale or unavailable.
+ *
+ * @author Omar C
  */
 public record DashboardStatus(Double proximity, Double temperatureC, Boolean objectDetected,
                               long detectionCount, boolean connected,

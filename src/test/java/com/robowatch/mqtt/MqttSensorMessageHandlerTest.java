@@ -6,6 +6,11 @@ import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
+/**
+ * Tests MQTT sensor message routing and validation.
+ *
+ * @author Omar C
+ */
 class MqttSensorMessageHandlerTest {
     @Test
     void routesSensorTopicsAndLeavesStatusUnchangedForInvalidMessages() {

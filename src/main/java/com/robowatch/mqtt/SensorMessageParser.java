@@ -5,6 +5,11 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
 
+/**
+ * Parses and validates numeric values from JSON sensor messages.
+ *
+ * @author Omar C
+ */
 public final class SensorMessageParser {
     private SensorMessageParser() {
     }

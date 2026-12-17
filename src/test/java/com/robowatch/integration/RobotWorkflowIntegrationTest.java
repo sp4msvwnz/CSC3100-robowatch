@@ -29,6 +29,11 @@ import javax.swing.SwingUtilities;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
+/**
+ * Tests simulated sensor, dashboard, and pickup workflows.
+ *
+ * @author Omar C
+ */
 class RobotWorkflowIntegrationTest {
     @Test
     void simulatedReadingsReachDashboardAndSafePickup() throws Exception {

@@ -3,6 +3,11 @@ package com.robowatch.sensor;
 import java.time.Instant;
 import java.util.Objects;
 
+/**
+ * Represents a sensor value and its receipt time.
+ *
+ * @author Omar C
+ */
 public record SensorReading(double value, Instant receivedAt) {
     public SensorReading {
         if (!Double.isFinite(value)) {

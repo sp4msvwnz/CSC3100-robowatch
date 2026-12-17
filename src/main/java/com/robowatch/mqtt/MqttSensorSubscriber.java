@@ -4,7 +4,11 @@ import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
 import java.util.Objects;
 
-/** Validated in-memory sensor status shared by the MQTT client and workflow. */
+/**
+ * Shares validated in-memory sensor status with the workflow.
+ *
+ * @author Omar C
+ */
 public final class MqttSensorSubscriber {
     public static final String STATUS_PROPERTY = "status";
     private final PropertyChangeSupport changes = new PropertyChangeSupport(this);

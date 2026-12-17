@@ -4,7 +4,12 @@ import com.robowatch.arm.ArmController;
 import com.robowatch.arm.ArmState;
 import java.util.Objects;
 
-/** Call after each safety update; no sensor or arm is started by this class. */
+/**
+ * Checks safety updates and stops an active pickup when needed.
+ * This class does not start a sensor or arm.
+ *
+ * @author Omar C
+ */
 public final class PickupSafetyMonitor {
     private final ArmController arm;
     private final PickupSafetyValidator validator;
