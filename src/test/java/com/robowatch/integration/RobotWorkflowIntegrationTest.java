@@ -177,4 +177,24 @@ class RobotWorkflowIntegrationTest {
         }
         @Override public Instant instant() { return now; }
     }
+
+
+    @Test
+    void stoppedArmRejectsOtherwiseSafePickup() {
+	    MutableClock clock = new MutableClock();
+	    MqttSensorSubscriber subscriber = new MqttSensorSubscriber();
+	    SimulatedArmController arm = new SimulatedArmController();
+
+	    try (SimulatedWorkflow workflow = workflow(subscriber, arm, clock)) {
+		    subscriber.connectionChanged(true);
+		    subscriber.acceptProximity(5);
+		    subscriber.acceptTemperature(30);
+
+		    assertTrue(arm.transitionTo(ArmState.STOPPED));
+		    assertEquals(PickupRejection.ARM_STOPPED, workflow.requestPickup());
+		    assertEquals(ArmState.STOPPED, arm.getState());
+	    }
+	}
+	
+
 }
