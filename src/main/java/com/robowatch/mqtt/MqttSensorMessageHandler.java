@@ -2,6 +2,7 @@ package com.robowatch.mqtt;
 
 import java.util.Objects;
 import java.util.function.Consumer;
+import java.time.Instant;
 
 /**
  * Validates and routes MQTT sensor messages to the subscriber.
@@ -27,12 +28,22 @@ public final class MqttSensorMessageHandler {
             return;
         }
         try {
-            double value = SensorMessageParser.parseValue(payload);
-            if (PROXIMITY_TOPIC.equals(topic)) {
-                subscriber.acceptProximity(value);
+	    if (PROXIMITY_TOPIC.equals(topic)){
+		    double value = SensorMessageParser.parseValue(payload);
+		    subscriber.acceptProximity(value);
             } else {
-                subscriber.acceptTemperature(value);
-            }
+		double value;
+		Instant publishedAt = null;
+		try {
+			value = SensorMessageParser.parseValue(payload);
+           	} catch (IllegalArgumentException legacyError) {
+			TemperatureMqttPayload message = TemperatureMqttPayload.parse(payload);
+				value = message.value();
+				publishedAt = message.timestamp();
+		  }
+			subscriber.acceptTemperature(value, publishedAt);
+	     }
+	
         } catch (IllegalArgumentException error) {
             errorHandler.accept(new IllegalArgumentException(
                     "Ignoring invalid MQTT sensor message on " + topic + ": " + error.getMessage(), error));
