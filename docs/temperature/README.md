@@ -54,3 +54,13 @@ broker running. The test passed and confirmed that the publisher sent
 `{"value":85.0}` to `robowatch/sensors/temperature`.
 
 Result: 1 test, 0 failures, 0 errors.
+
+### Overheating Stop Tests #106
+
+Ran `mvn -Dtest=OverheatingStopTest test`.
+
+With a 75°C threshold, 74°C and 75°C requested no stop, while 85°C
+requested one stop and changed the test arm to STOPPED. A second test
+confirmed that an already-stopped arm receives no additional stop request.
+
+Result: 2 tests passed, 0 failures, 0 errors.
