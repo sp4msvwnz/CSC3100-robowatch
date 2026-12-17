@@ -32,3 +32,25 @@ Ran 'mvn -Dtest=SafetyMonitorTEst test'. All 3 tests passed. With a 75°C thresh
 Ran `mvn -Dtest=TemperatureStatusTest test`. The test passed for an
 85°C reading with a 75°C threshold. The JSON contained the expected
 temperature, threshold, overheating flag, and arm status.
+
+### MQTT Publisher Check
+
+Started the Docker MQTT broker and subscribed to
+`robowatch/sensors/temperature`. With a 75°C threshold, entering 85°C
+in `TemperatureCli` reported `Overheating: true`. The subscriber received:
+
+`robowatch/sensors/temperature {"value":85.0}`
+
+Result: Passed.
+
+Entered `abc` in TemperatureCli with the MQTT subscriber running.
+The CLI reported invalid input, and the subscriber received no message.
+Result: Passed.
+
+### MQTT Publisher Integration Test
+
+Ran `mvn -Dtest=MqttTemperaturePublisherIT test` with the Docker MQTT
+broker running. The test passed and confirmed that the publisher sent
+`{"value":85.0}` to `robowatch/sensors/temperature`.
+
+Result: 1 test, 0 failures, 0 errors.
