@@ -1,5 +1,6 @@
 package com.robowatch.temperature;
-
+import com.robowatch.arm.ArmController;
+import com.robowatch.arm.ArmState;
 import java.util.Objects;
 
 public final class SafetyMonitor {
@@ -21,6 +22,20 @@ public final class SafetyMonitor {
         }
         return alertStrategy.isOverheating(temperatureC, thresholdC);
     }
+
+    public boolean stopIfOverheating(double temperatureC, ArmController arm) {
+    Objects.requireNonNull(arm, "arm");
+
+    boolean overheating = isOverheating(temperatureC);
+
+    if (overheating && arm.getState() != ArmState.STOPPED) {
+        if (!arm.transitionTo(ArmState.STOPPED)) {
+            throw new IllegalStateException("Could not stop the overheating arm");
+        }
+    }
+
+    return overheating;
+}
 }
 
 

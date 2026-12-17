@@ -1,5 +1,6 @@
 package com.robowatch.pickup;
 
+import com.robowatch.arm.ArmController;
 import com.robowatch.temperature.SafetyMonitor;
 import com.robowatch.temperature.TemperatureAlertStrategy;
 import com.robowatch.temperature.ThresholdAlertStrategy;
@@ -33,4 +34,8 @@ public final class PickupSafetyValidator {
         }
         return temperatureSafety.isOverheating(temperatureC) ? PickupRejection.OVERHEATING : PickupRejection.NONE;
     }
+// Uses the configured temperature threshold to stop the arm if it overheats. (added by @author Tommy Phan
+    public boolean stopIfOverheating(double temperatureC, ArmController arm) {
+    return temperatureSafety.stopIfOverheating(temperatureC, arm);
+}
 }
