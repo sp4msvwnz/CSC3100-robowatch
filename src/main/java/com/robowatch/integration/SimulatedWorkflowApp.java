@@ -8,6 +8,9 @@ import com.robowatch.pickup.PickupSafetyValidator;
 import com.robowatch.temperature.SafetyMonitor;
 import com.robowatch.temperature.TemperatureAlertStrategy;
 import com.robowatch.temperature.ThresholdAlertStrategy;
+import com.robowatch.common.RobotStatusStore;
+import com.robowatch.temperature.TemperatureSafetyDecision;
+import com.robowatch.temperature.TemperatureSafetyLimits;
 import java.awt.BorderLayout;
 import java.awt.GridLayout;
 import java.awt.event.WindowAdapter;
@@ -58,12 +61,37 @@ public final class SimulatedWorkflowApp {
                     armState.setText("Arm: " + arm.getState());
                 }),
                 error -> SwingUtilities.invokeLater(() -> feedback.setText("Safety check error: " + error.getMessage())));
+	
+        // Story #11 - Synchronize simulated sensor readings.
+        RobotStatusStore statusStore = new RobotStatusStore();
+
+        double warningC = Double.parseDouble(
+                System.getProperty(
+                        "robowatch.warningC",
+                        Double.toString(threshold - 2.0)));
+
+        TemperatureSafetyDecision safetyDecision =
+                new TemperatureSafetyDecision(
+                        new TemperatureSafetyLimits(warningC, threshold));
+
+        SensorStatusBridge statusBridge = new SensorStatusBridge(
+                subscriber,
+                statusStore,
+                arm,
+                safetyDecision,
+                range,
+                Clock.systemUTC());
+
+        statusStore.addObserver(status ->
+                SwingUtilities.invokeLater(() ->
+                        armState.setText("Arm: " + status.getArmState())));
 
         JFrame frame = new JFrame("RoboWatch - simulation only");
         frame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
         frame.addWindowListener(new WindowAdapter() {
             @Override
             public void windowClosed(WindowEvent event) {
+		statusBridge.close();
                 workflow.close();
             }
         });

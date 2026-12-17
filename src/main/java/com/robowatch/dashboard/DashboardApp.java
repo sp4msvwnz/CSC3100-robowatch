@@ -9,6 +9,10 @@ import com.robowatch.mqtt.MqttSensorSubscriber;
 import com.robowatch.pickup.PickupSafetyValidator;
 import com.robowatch.temperature.SafetyMonitor;
 import com.robowatch.temperature.ThresholdAlertStrategy;
+import com.robowatch.common.RobotStatusStore;
+import com.robowatch.integration.SensorStatusBridge;
+import com.robowatch.temperature.TemperatureSafetyDecision;
+import com.robowatch.temperature.TemperatureSafetyLimits;
 import java.awt.BorderLayout;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
@@ -71,13 +75,30 @@ public final class DashboardApp {
                 }),
                 error -> reportError(feedback, error));
 
+	RobotStatusStore statusStore = new RobotStatusStore();
+	double warningC = Double.parseDouble(System.getProperty("robotwatch.warningC",
+				Double.toString(thresholdC - 2.0)));
+	TemperatureSafetyDecision safetyDecision = new TemperatureSafetyDecision(
+			new TemperatureSafetyLimits(warningC, thresholdC));
+	SensorStatusBridge statusBridge = new SensorStatusBridge(
+			subscriber,
+			statusStore,
+			arm,
+			safetyDecision,
+			pickupRange,
+			Clock.systemUTC());
+	statusStore.addObserver(status -> SwingUtilities.invokeLater(() 
+				-> armState.setText("Arm: " + status.getArmState())));
+
         AtomicReference<MqttSensorBrokerClient> brokerReference = new AtomicReference<>();
         JFrame frame = new JFrame("RoboWatch - MQTT dashboard");
         frame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
         frame.addWindowListener(new WindowAdapter() {
             @Override
             public void windowClosed(WindowEvent event) {
+		statusBridge.close();
                 workflow.close();
+
                 MqttSensorBrokerClient broker = brokerReference.get();
                 if (broker != null) {
                     broker.close();
