@@ -42,3 +42,15 @@ in `TemperatureCli` reported `Overheating: true`. The subscriber received:
 `robowatch/sensors/temperature {"value":85.0}`
 
 Result: Passed.
+
+Entered `abc` in TemperatureCli with the MQTT subscriber running.
+The CLI reported invalid input, and the subscriber received no message.
+Result: Passed.
+
+### MQTT Publisher Integration Test
+
+Ran `mvn -Dtest=MqttTemperaturePublisherIT test` with the Docker MQTT
+broker running. The test passed and confirmed that the publisher sent
+`{"value":85.0}` to `robowatch/sensors/temperature`.
+
+Result: 1 test, 0 failures, 0 errors.
