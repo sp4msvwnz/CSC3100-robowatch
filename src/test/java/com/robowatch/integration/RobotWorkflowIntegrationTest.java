@@ -195,6 +195,54 @@ class RobotWorkflowIntegrationTest {
 		    assertEquals(ArmState.STOPPED, arm.getState());
 	    }
 	}
+
+    /** User Story #14 
+     * Verifies that new sensor msg refreshes thru dashboard values*/
+
+    @Test
+    void newMqttReadingsUpdateDashboardValues() throws Exception {
+	    AtomicReference<DashboardPanel> panel = new AtomicReference<>();
+	    SwingUtilities.invokeAndWait(() -> panel.set(new DashboardPanel(40)));
+
+	    MqttSensorSubscriber subscriber = new MqttSensorSubscriber();
+	    SimulatedArmController arm = new SimulatedArmController();
+
+	    MqttSensorMessageHandler messages = new MqttSensorMessageHandler(
+			    subscriber, error -> { throw error; });
+	    try (SimulatedWorkflow workflow = new SimulatedWorkflow(subscriber, arm,
+				    new PickupSafetyValidator(40), 10,
+				    Duration.ofSeconds(10),
+				    Duration.ofSeconds(10),
+				    new MutableClock(),
+				    snapshot -> panel.get().updateStatus(
+					    DashboardStatusAdapter.from(snapshot)),
+				    error -> { throw error; })) {
+		    subscriber.connectionChanged(true);
+		    assertTrue(subscriber.status().connected());
+
+		    messages.handle(MqttSensorMessageHandler.PROXIMITY_TOPIC, "{\"value\":5}");
+
+		    messages.handle(MqttSensorMessageHandler.TEMPERATURE_TOPIC, "{\"value\":25}");
+
+		    assertEquals(5.0, subscriber.status().proximity());
+		    assertEquals(25.0, subscriber.status().temperatureC());
+
+		    SwingUtilities.invokeAndWait(() -> {
+			    assertEquals("Proximity: 5.0", text(panel.get(), 1));
+			    assertEquals("Temperature: 25.0 C", text(panel.get(), 2));
+			    assertEquals("Object detected: Yes", text(panel.get(), 3));
+		    });
+
+		    messages.handle(MqttSensorMessageHandler.PROXIMITY_TOPIC, "{\"value\":15}");
+		    messages.handle(MqttSensorMessageHandler.TEMPERATURE_TOPIC, "{\"value\":30}");
+
+		    SwingUtilities.invokeAndWait(() -> {
+			    assertEquals("Proximity: 15.0", text(panel.get(), 1));
+			    assertEquals("Temperature: 30.0 C", text(panel.get(), 2));
+			    assertEquals("Object detected: No", text(panel.get(), 3));
+		    });
+		}
+    }
 	
 
 }
