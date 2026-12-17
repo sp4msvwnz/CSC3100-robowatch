@@ -62,8 +62,14 @@ public final class DashboardApp {
     }
 
     private static void show(double thresholdC, String brokerUri, double pickupRange, Duration staleAfter) {
-        ThresholdAlertStrategy alertStrategy = new ThresholdAlertStrategy();
-        DashboardPanel dashboard = new DashboardPanel(new SafetyMonitor(thresholdC, alertStrategy));
+	ThresholdAlertStrategy alertStrategy = new ThresholdAlertStrategy();
+	double warningC = Double.parseDouble(
+			System.getProperty("robotwatch.warningC", Double.toString(thresholdC -2.0)));
+	TemperatureSafetyDecision safetyDecision = new TemperatureSafetyDecision(
+			new TemperatureSafetyLimits(warningC, thresholdC));
+	DashboardPanel dashboard = new DashboardPanel(new SafetyMonitor(thresholdC, alertStrategy),
+			safetyDecision);
+
         JLabel feedback = new JLabel("Connecting to " + brokerUri);
         JLabel armState = new JLabel("Arm: " + ArmState.IDLE);
         MqttSensorSubscriber subscriber = new MqttSensorSubscriber();
@@ -96,10 +102,6 @@ public final class DashboardApp {
                 error -> reportError(feedback, error));
 
 	RobotStatusStore statusStore = new RobotStatusStore();
-	double warningC = Double.parseDouble(System.getProperty("robotwatch.warningC",
-				Double.toString(thresholdC - 2.0)));
-	TemperatureSafetyDecision safetyDecision = new TemperatureSafetyDecision(
-			new TemperatureSafetyLimits(warningC, thresholdC));
 	SensorStatusBridge statusBridge = new SensorStatusBridge(
 			subscriber,
 			statusStore,

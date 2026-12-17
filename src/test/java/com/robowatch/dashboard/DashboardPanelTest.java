@@ -19,6 +19,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
+/** User Story #15 */
+import com.robowatch.temperature.TemperatureSafetyDecision;
+import com.robowatch.temperature.TemperatureSafetyLimits;
+import com.robowatch.temperature.ThresholdAlertStrategy;
+
 /**
  * Tests dashboard readings and warning displays.
  *
@@ -160,4 +165,34 @@ void showsDefaultInformationBeforeMqttReadings() throws Exception {
     		});
 	}
 
+	/** User Story #15 */
+	@Test
+	void displaysAndRetainsSafetyAlertsUnitlSafeUpdate() throws Exception {
+		SwingUtilities.invokeAndWait(() -> {
+			DashboardPanel panel = new DashboardPanel(
+				new SafetyMonitor(40, new ThresholdAlertStrategy()),
+				new TemperatureSafetyDecision(new TemperatureSafetyLimits(38, 40)));
+
+			panel.updateStatus(new DashboardStatus(null, 39.0, null, 0, true,
+						ReadingState.UNAVAILABLE,
+						ReadingState.CURRENT));
+			assertEquals("Safety: WARNING - Temperature elevated", text(panel, 5));
+			
+			panel.updateStatus(new DashboardStatus(null, 41.0, null, 0, true,
+						ReadingState.UNAVAILABLE,
+						ReadingState.CURRENT));
+			assertEquals("Safety: STOPPED - Critical temperature", text(panel, 5));
+
+			panel.updateStatus(new DashboardStatus(null, 41.0, null, 0, true,
+						ReadingState.UNAVAILABLE,
+						ReadingState.STALE));
+			assertEquals(
+				"Safety: STOPPED - Last confirmed unsafe; awaiting safe reading",
+					text(panel, 5));
+			panel.updateStatus(new DashboardStatus(null, 35.0, null, 0, true,
+						ReadingState.UNAVAILABLE,
+						ReadingState.CURRENT));
+			assertEquals("Safety: NORMAL - Temperature safe", text(panel, 5));
+		});
+	}
 }
