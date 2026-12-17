@@ -45,6 +45,13 @@ The MQTT message, dashboard, and workflow tests can be run with:
 mvn -Dtest=SensorMessageParserTest,MqttSensorMessageHandlerTest,MqttSensorSubscriberTest,DashboardPanelTest,RobotWorkflowIntegrationTest test
 ```
 
+With the Docker broker and simulator running, verify the live MQTT-to-Swing
+panel path with:
+
+```sh
+mvn -Dtest=MqttSensorBrokerFlowIT test
+```
+
 ## TEAM
 
 - Diego Martinez Parra
