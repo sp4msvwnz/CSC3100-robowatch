@@ -21,6 +21,11 @@ public final class PickupSafetyMonitor {
 
     public PickupRejection check(Boolean objectInRange, boolean proximityCurrent,
                                  Double temperatureC, boolean temperatureCurrent) {
+        //  @Tommy Phan: Check current, valid temperatures even when proximity is unavailable.
+        if (temperatureCurrent && temperatureC != null && Double.isFinite(temperatureC)) {
+             validator.stopIfOverheating(temperatureC, arm);
+}
+
         PickupRejection result = validator.evaluate(objectInRange, proximityCurrent, temperatureC, temperatureCurrent);
         if (result != PickupRejection.NONE && arm.getState() == ArmState.PICKING_UP
                 && !arm.transitionTo(ArmState.STOPPED)) {
