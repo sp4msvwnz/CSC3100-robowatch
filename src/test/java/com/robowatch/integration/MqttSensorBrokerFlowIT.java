@@ -2,6 +2,7 @@ package com.robowatch.integration;
 
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import com.robowatch.dashboard.DashboardPanel;
 import com.robowatch.dashboard.DashboardStatus;
@@ -48,6 +49,11 @@ class MqttSensorBrokerFlowIT {
             assertTrue(connected.await(5, TimeUnit.SECONDS), "Dashboard did not connect to the broker");
             assertTrue(dashboardShowsSimulatorData.await(20, TimeUnit.SECONDS),
                     "Dashboard did not show the simulator's detected, overheating state");
+
+	    /* story #9: verify the publisher timestamp */
+	    assertNotNull(subscriber.status().temperaturePublishedAt(),
+			    "Temperature publisher timestamop was not preserved");
+
             assertNull(failure.get(), "MQTT integration reported an error");
         }
     }
