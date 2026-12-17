@@ -40,6 +40,23 @@ class DashboardPanelTest {
         });
     }
 
+    @Test
+    void showsStaleProximityAndUnknownDetectionWhenSensorIsNotCurrent() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            DashboardPanel panel = new DashboardPanel(40);
+            panel.updateStatus(new DashboardStatus(5.0, null, null, 2, true,
+                    ReadingState.STALE, ReadingState.UNAVAILABLE));
+            assertEquals("Proximity: Stale (last: 5.0)", text(panel, 1));
+            assertEquals("Object detected: Unknown", text(panel, 3));
+            assertEquals("Detection events: 2", text(panel, 4));
+            panel.updateStatus(DashboardStatus.unavailable());
+            assertEquals("Connection: Disconnected", text(panel, 0));
+            assertEquals("Proximity: Unavailable", text(panel, 1));
+            assertEquals("Temperature: Unavailable", text(panel, 2));
+            assertEquals("Object detected: Unknown", text(panel, 3));
+        });
+    }
+
     private String text(DashboardPanel panel, int index) {
         return ((JLabel) panel.getComponent(index)).getText();
     }

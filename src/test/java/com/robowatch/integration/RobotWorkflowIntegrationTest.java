@@ -9,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.robowatch.arm.ArmController;
 import com.robowatch.arm.ArmState;
 import com.robowatch.dashboard.DashboardPanel;
+import com.robowatch.mqtt.MqttSensorMessageHandler;
 import com.robowatch.mqtt.MqttSensorSubscriber;
 import com.robowatch.pickup.PickupRejection;
 import com.robowatch.pickup.PickupSafetyValidator;
@@ -36,14 +37,16 @@ class RobotWorkflowIntegrationTest {
         MutableClock clock = new MutableClock();
         MqttSensorSubscriber subscriber = new MqttSensorSubscriber();
         SimulatedArmController arm = new SimulatedArmController();
+        MqttSensorMessageHandler messages = new MqttSensorMessageHandler(
+                subscriber, error -> { throw error; });
         try (SimulatedWorkflow workflow = new SimulatedWorkflow(subscriber, arm,
                 new PickupSafetyValidator(40, (value, threshold) -> value >= threshold),
                 10, Duration.ofSeconds(10), Duration.ofSeconds(10), clock,
                 snapshot -> panel.get().updateStatus(DashboardStatusAdapter.from(snapshot)),
                 error -> { throw error; })) {
             subscriber.connectionChanged(true);
-            subscriber.acceptProximity(10);
-            subscriber.acceptTemperature(39);
+            messages.handle(MqttSensorMessageHandler.PROXIMITY_TOPIC, "{\"value\":10}");
+            messages.handle(MqttSensorMessageHandler.TEMPERATURE_TOPIC, "{\"value\":39}");
             assertEquals(PickupRejection.NONE, workflow.requestPickup());
             assertEquals(ArmState.PICKING_UP, arm.getState());
             SwingUtilities.invokeAndWait(() -> {
@@ -52,7 +55,7 @@ class RobotWorkflowIntegrationTest {
                 assertEquals("Object detected: Yes", text(panel.get(), 3));
                 assertEquals("Detection events: 1", text(panel.get(), 4));
             });
-            subscriber.acceptTemperature(40);
+            messages.handle(MqttSensorMessageHandler.TEMPERATURE_TOPIC, "{\"value\":40}");
             assertEquals(ArmState.STOPPED, arm.getState());
             assertEquals(PickupRejection.OVERHEATING, workflow.requestPickup());
             SwingUtilities.invokeAndWait(() -> assertEquals("WARNING: Overheating", text(panel.get(), 5)));
@@ -145,9 +148,9 @@ class RobotWorkflowIntegrationTest {
         }
     }
 
-    @Disabled("Requires the real MCP and MQTT integrations")
+    @Disabled("Requires the external MCP integration")
     @Test
-    void realMcpAndBrokerWorkflow() {
+    void realMcpWorkflow() {
     }
 
     private static SimulatedWorkflow workflow(MqttSensorSubscriber subscriber, SimulatedArmController arm, Clock clock) {
