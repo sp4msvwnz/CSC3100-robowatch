@@ -5,6 +5,11 @@ import com.robowatch.sensor.SensorReading;
 import com.robowatch.sensor.SensorReadingStatus;
 import com.robowatch.sensor.SensorSnapshot;
 
+/**
+ * Converts sensor snapshots into dashboard status updates.
+ *
+ * @author Omar C
+ */
 public final class DashboardStatusAdapter {
     private DashboardStatusAdapter() {
     }

@@ -27,3 +27,8 @@ This is the expected result, but the actual result is pending.
 
 Ran 'mvn -Dtest=SafetyMonitorTEst test'. All 3 tests passed. With a 75°C threshold, 74°C and 75°C returned `false`, and 85°C returned `true`.
 
+## #104 Temperature Status JSON Test
+
+Ran `mvn -Dtest=TemperatureStatusTest test`. The test passed for an
+85°C reading with a 75°C threshold. The JSON contained the expected
+temperature, threshold, overheating flag, and arm status.

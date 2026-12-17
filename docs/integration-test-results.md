@@ -1,13 +1,13 @@
-# Simulated workflow
+# Simulated workflow and MQTT dashboard
 
-This branch combines the four feature branches and adds a simulated workflow.
-There is no physical sensor collection, MQTT broker connection, real arm
-control, or MCP integration. The simulated safety loop is not a real-time or
-hardware safety controller.
+The manual workflow described here uses in-memory samples. The broker-backed
+dashboard and Docker test simulator are documented in the root README and
+[MQTT message contract](mqtt-message-contract.md). Neither simulator uses
+physical sensors or controls real hardware.
 
 ## Run the window
 
-On the integration branch, with Java 17 or newer and Maven installed:
+With Java 17 or newer and Maven installed:
 
 ```sh
 mvn compile
@@ -47,17 +47,29 @@ The timer is best-effort: JVM scheduling can delay a check, so this simulation
 must not be used to protect hardware. Window closure stops the timer and
 removes the observer.
 
-## Test results
+## Actual verification results
 
-`JAVA_HOME=$(/usr/libexec/java_home -v 25) mvn test` on this branch:
-24 passed, one skipped. The automated tests use simulated input and cover
-dashboard updates, detection counts, shared temperature policy, unsafe and
-unknown pickups, invalid data, repeated samples, stale readings, and connection
-loss. The skipped scenario requires a real broker and MCP integration.
+Run on 2026-12-16 with Temurin Java 25:
+
+| Command | Result |
+|---|---|
+| `mvn test` | Passed: 37 tests, 0 failures, 0 errors, 1 skipped |
+| `mvn -Dtest=MqttSensorBrokerFlowIT test` (with Compose services running) | Passed: 1 test; Docker simulator MQTT messages reached the Swing dashboard panel |
+| `docker compose -f Dockerfile/docker-compose.yml config` | Passed |
+| `sh -n Dockerfile/simulator.sh` | Passed |
+| `docker compose -f Dockerfile/docker-compose.yml up -d --wait` | Passed: broker healthy and simulator running |
+
+The JUnit suite covers JSON parsing and routing, invalid-message handling,
+dashboard readings and warnings, detection transitions/counts, stale readings,
+and simulated subscriber-connection loss. The external MCP integration test is
+skipped. `MqttSensorBrokerFlowIT` used the running Docker simulator and broker;
+it observed live sensor messages through the MQTT client, workflow, and Swing
+dashboard panel in headless mode. The visible JFrame was not visually inspected.
 
 | Scenario | Expected | Actual |
 | --- | --- | --- |
-| Simulated readings and safe pickup | Dashboard updates and simulated pickup starts | Passed |
-| Out-of-range, overheating, or unavailable reading | Pickup is rejected | Passed |
-| Unsafe change, connection loss, or stale data during pickup | Simulated arm enters STOPPED | Passed |
-| Real MQTT broker and MCP status | Sensor updates reach the real components | Not run |
+| Valid MQTT payloads | Current proximity and temperature reach the dashboard | Passed in live Docker simulator integration test |
+| Detection and threshold changes | Detection event count increments; above-threshold temperature warns | Passed in live Docker simulator integration test |
+| Stale or missing sensor data | Last reading is marked stale or unavailable | Passed in JUnit workflow/dashboard tests |
+| Simulated subscriber disconnect | Dashboard shows disconnected and unavailable readings | Passed in JUnit workflow tests |
+| Docker broker + simulator + Swing dashboard panel | Live MQTT updates reach rendered dashboard state | Passed by `MqttSensorBrokerFlowIT` |

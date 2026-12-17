@@ -7,7 +7,10 @@ import com.robowatch.mqtt.RobotStatus;
 import com.robowatch.pickup.PickupRejection;
 import com.robowatch.pickup.PickupSafetyMonitor;
 import com.robowatch.pickup.PickupSafetyValidator;
-import com.robowatch.sensor.SensorDataValidator;
+
+import com.robowatch.sensor.ProximityMessageBuilder; /* Story #8 - changes - adding proximity/temp */
+import com.robowatch.sensor.TemperatureMessageBuilder;
+
 import com.robowatch.sensor.SensorReading;
 import com.robowatch.sensor.SensorReadingStatus;
 import com.robowatch.sensor.SensorSnapshot;
@@ -24,6 +27,8 @@ import java.util.function.Consumer;
 
 /**
  * Coordinates simulated input only. This is not a real-time or hardware safety controller.
+ *
+ * @author Omar C
  */
 public final class SimulatedWorkflow implements AutoCloseable {
     private final MqttSensorSubscriber subscriber;
@@ -91,11 +96,13 @@ public final class SimulatedWorkflow implements AutoCloseable {
             temperature.clear();
         } else {
             Instant now = clock.instant();
+	    /* Story #8 - Adding SensorDataValidator */
+
             if (next.proximityRevision() != previous.proximityRevision()) {
-                proximity.accept(SensorDataValidator.proximity(next.proximity(), now));
+                proximity.accept(ProximityMessageBuilder.build(next.proximity(), now));
             }
             if (next.temperatureRevision() != previous.temperatureRevision()) {
-                temperature.accept(SensorDataValidator.temperature(next.temperatureC(), now));
+                temperature.accept(TemperatureMessageBuilder.build(next.temperatureC(), now));
             }
         }
         refresh();

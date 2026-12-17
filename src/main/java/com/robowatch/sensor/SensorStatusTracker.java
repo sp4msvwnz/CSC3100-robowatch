@@ -4,7 +4,11 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.Objects;
 
-/** Tracks one sensor; callers must supply already validated readings. */
+/**
+ * Tracks the freshness of validated readings from one sensor.
+ *
+ * @author Omar C
+ */
 public final class SensorStatusTracker {
     private final Duration staleAfter;
     private SensorReading lastReading;

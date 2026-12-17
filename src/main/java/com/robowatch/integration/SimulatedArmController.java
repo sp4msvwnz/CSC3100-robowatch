@@ -4,7 +4,11 @@ import com.robowatch.arm.ArmController;
 import com.robowatch.arm.ArmState;
 import com.robowatch.arm.TransitionsRules;
 
-/** In-memory arm state only; it does not control hardware. */
+/**
+ * Maintains an in-memory arm state without controlling hardware.
+ *
+ * @author Omar C
+ */
 public final class SimulatedArmController implements ArmController {
     private final TransitionsRules rules = new TransitionsRules();
     private ArmState state = ArmState.IDLE;

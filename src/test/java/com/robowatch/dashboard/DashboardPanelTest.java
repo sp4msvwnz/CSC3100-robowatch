@@ -8,6 +8,11 @@ import javax.swing.JLabel;
 import javax.swing.SwingUtilities;
 import org.junit.jupiter.api.Test;
 
+/**
+ * Tests dashboard readings and warning displays.
+ *
+ * @author Omar C
+ */
 class DashboardPanelTest {
     @Test
     void showsUnavailableThenUpdatesAndWarnsAtConfiguredThreshold() throws Exception {
@@ -37,6 +42,23 @@ class DashboardPanelTest {
             DashboardPanel panel = new DashboardPanel(new SafetyMonitor(40, (value, threshold) -> value >= threshold));
             panel.updateStatus(new DashboardStatus(null, 40.0, null, 0, true, ReadingState.UNAVAILABLE, ReadingState.CURRENT));
             assertEquals("WARNING: Overheating", text(panel, 5));
+        });
+    }
+
+    @Test
+    void showsStaleProximityAndUnknownDetectionWhenSensorIsNotCurrent() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            DashboardPanel panel = new DashboardPanel(40);
+            panel.updateStatus(new DashboardStatus(5.0, null, null, 2, true,
+                    ReadingState.STALE, ReadingState.UNAVAILABLE));
+            assertEquals("Proximity: Stale (last: 5.0)", text(panel, 1));
+            assertEquals("Object detected: Unknown", text(panel, 3));
+            assertEquals("Detection events: 2", text(panel, 4));
+            panel.updateStatus(DashboardStatus.unavailable());
+            assertEquals("Connection: Disconnected", text(panel, 0));
+            assertEquals("Proximity: Unavailable", text(panel, 1));
+            assertEquals("Temperature: Unavailable", text(panel, 2));
+            assertEquals("Object detected: Unknown", text(panel, 3));
         });
     }
 

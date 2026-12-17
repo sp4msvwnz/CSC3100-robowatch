@@ -7,6 +7,11 @@ import com.robowatch.arm.ArmController;
 import com.robowatch.arm.ArmState;
 import org.junit.jupiter.api.Test;
 
+/**
+ * Tests pickup safety validation and monitoring.
+ *
+ * @author Omar C
+ */
 class PickupSafetyTest {
     @Test
     void acceptsOnlyCurrentSafeConditions() {

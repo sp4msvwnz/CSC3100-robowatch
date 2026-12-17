@@ -1,0 +1,23 @@
+services:
+  broker:
+    image: eclipse-mosquitto:2.0
+    ports:
+      - "127.0.0.1:1883:1883"
+    volumes:
+      - ./mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mosquitto_pub -h localhost -t robowatch/health -m ok"]
+      interval: 3s
+      timeout: 2s
+      retries: 10
+      start_period: 2s
+
+  simulator:
+    image: eclipse-mosquitto:2.0
+    depends_on:
+      broker:
+        condition: service_healthy
+    volumes:
+      - ./simulator.sh:/simulator.sh:ro
+    entrypoint: ["/bin/sh", "/simulator.sh"]
+    restart: unless-stopped

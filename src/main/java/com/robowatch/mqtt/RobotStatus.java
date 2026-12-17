@@ -1,6 +1,10 @@
 package com.robowatch.mqtt;
 
-/** Null readings mean that no valid value has been supplied. */
+/**
+ * Stores MQTT sensor readings and connection status; null readings are unavailable.
+ *
+ * @author Omar C
+ */
 public record RobotStatus(Double proximity, Double temperatureC, boolean connected,
                           long proximityRevision, long temperatureRevision) {
     public RobotStatus {

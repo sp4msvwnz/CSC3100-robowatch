@@ -21,7 +21,11 @@ import javax.swing.JPanel;
 import javax.swing.JTextField;
 import javax.swing.SwingUtilities;
 
-/** Manual simulation; values entered here never come from physical sensors. */
+/**
+ * Runs a manual workflow simulation without physical sensors.
+ *
+ * @author Omar C
+ */
 public final class SimulatedWorkflowApp {
     private SimulatedWorkflowApp() {
     }

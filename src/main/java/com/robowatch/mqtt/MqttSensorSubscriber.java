@@ -5,7 +5,9 @@ import java.beans.PropertyChangeSupport;
 import java.util.Objects;
 
 /**
- * In-memory handoff for a future MQTT transport. This class does not connect to a broker.
+ * Shares validated in-memory sensor status with the workflow.
+ *
+ * @author Omar C
  */
 public final class MqttSensorSubscriber {
     public static final String STATUS_PROPERTY = "status";

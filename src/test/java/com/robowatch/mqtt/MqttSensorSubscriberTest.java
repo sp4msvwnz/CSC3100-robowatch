@@ -10,6 +10,11 @@ import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
+/**
+ * Tests sensor status updates and subscriber notifications.
+ *
+ * @author Omar C
+ */
 class MqttSensorSubscriberTest {
     @Test
     void startsUnavailableAndPreservesValidValuesAfterInvalidInput() {

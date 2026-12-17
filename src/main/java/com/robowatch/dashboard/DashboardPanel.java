@@ -8,6 +8,11 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
 
+/**
+ * Displays sensor readings, detection status, and temperature warnings.
+ *
+ * @author Omar C
+ */
 public final class DashboardPanel extends JPanel {
     private final JLabel connection = new JLabel();
     private final JLabel proximity = new JLabel();

@@ -4,6 +4,11 @@ import com.robowatch.temperature.SafetyMonitor;
 import com.robowatch.temperature.TemperatureAlertStrategy;
 import com.robowatch.temperature.ThresholdAlertStrategy;
 
+/**
+ * Evaluates whether current sensor conditions allow a pickup.
+ *
+ * @author Omar C
+ */
 public final class PickupSafetyValidator {
     private final SafetyMonitor temperatureSafety;
 
