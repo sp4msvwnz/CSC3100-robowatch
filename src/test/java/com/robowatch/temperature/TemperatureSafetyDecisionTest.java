@@ -4,6 +4,9 @@ package com.robowatch.temperature;
 import com.robowatch.arm.ArmController;
 import com.robowatch.arm.ArmState;
 import com.robowatch.common.SafetyState;
+import com.robowatch.integration.SimulatedArmController;
+import com.robowatch.pickup.PickupSafetyMonitor;
+import com.robowatch.pickup.PickupSafetyValidator;
 
 import org.junit.jupiter.api.Test;
 
@@ -106,5 +109,30 @@ class TemperatureSafetyDecisionTest {
 		assertEquals(SafetyState.STOPPED, result);
 		assertEquals(ArmState.STOPPED, arm.getState());
 	}
+
+	@Test 
+	void overheatingStopsArmThroughExistingWorkflowMonitor() {
+		SimulatedArmController arm = new SimulatedArmController();
+
+		PickupSafetyMonitor monitor = new PickupSafetyMonitor(arm,
+				new PickupSafetyValidator(40.0));
+
+		monitor.check(null, false, 41.0, true);
+
+		assertEquals(ArmState.STOPPED, arm.getState());
+	}
+
+	@Test
+	void temperatureAtCriticalThresholdDoesNotStopArm() {
+		SimulatedArmController arm = new SimulatedArmController();
+
+		PickupSafetyMonitor monitor = new PickupSafetyMonitor(
+				arm, new PickupSafetyValidator(40.0));
+		monitor.check(null, false, 40.0, true);
+
+		assertEquals(ArmState.IDLE, arm.getState());
+
+	}
+
 
 }
