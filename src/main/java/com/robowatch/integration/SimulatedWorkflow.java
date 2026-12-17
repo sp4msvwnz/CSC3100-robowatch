@@ -148,6 +148,9 @@ public final class SimulatedWorkflow implements AutoCloseable {
         if (result != PickupRejection.NONE) {
             return result;
         }
+	if (arm.getState() == ArmState.STOPPED) {
+		return PickupRejection.ARM_STOPPED;
+	}
         if (arm.getState() == ArmState.IDLE && !arm.transitionTo(ArmState.OBJECT_DETECTED)) {
             throw new IllegalStateException("Could not enter the object-detected state");
         }

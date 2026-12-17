@@ -13,6 +13,9 @@ import com.robowatch.common.RobotStatusStore;
 import com.robowatch.integration.SensorStatusBridge;
 import com.robowatch.temperature.TemperatureSafetyDecision;
 import com.robowatch.temperature.TemperatureSafetyLimits;
+import com.robowatch.arm.ArmController;
+import com.robowatch.arm.PublishingArmController;
+import com.robowatch.mqtt.MqttArmStatePublisher;
 import java.awt.BorderLayout;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
@@ -23,6 +26,8 @@ import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
+import javax.swing.JButton;
+import com.robowatch.pickup.PickupRejection;
 
 /**
  * Starts the MQTT-connected Swing dashboard.
@@ -63,7 +68,22 @@ public final class DashboardApp {
         JLabel armState = new JLabel("Arm: " + ArmState.IDLE);
         MqttSensorSubscriber subscriber = new MqttSensorSubscriber();
         SimulatedArmController arm = new SimulatedArmController();
-        SimulatedWorkflow workflow = new SimulatedWorkflow(subscriber, arm,
+
+	AtomicReference<MqttArmStatePublisher> statePublisher = new AtomicReference<>();
+	ArmController publishingArm = new PublishingArmController(arm, state -> {
+            	MqttArmStatePublisher publisher = statePublisher.get();
+
+            	if (publisher != null) {
+                	try {
+                    	publisher.publish(state);
+                	} catch (org.eclipse.paho.client.mqttv3.MqttException error) {
+                   	 reportError(feedback, new IllegalStateException(
+                                    	"Unable to publish arm state", error));
+                	}
+           	 }
+        },
+        error -> reportError(feedback, error));
+        SimulatedWorkflow workflow = new SimulatedWorkflow(subscriber, publishingArm,
                 new PickupSafetyValidator(thresholdC, alertStrategy), pickupRange,
                 staleAfter, Duration.ofMillis(250), Clock.systemUTC(),
                 snapshot -> SwingUtilities.invokeLater(() -> {
@@ -98,6 +118,15 @@ public final class DashboardApp {
             public void windowClosed(WindowEvent event) {
 		statusBridge.close();
                 workflow.close();
+		MqttArmStatePublisher publisher = statePublisher.getAndSet(null);
+		if (publisher != null) {
+    			try {
+        			publisher.close();
+    			} catch (org.eclipse.paho.client.mqttv3.MqttException error) {
+        			reportError(feedback, new IllegalStateException(
+                        	"Unable to close arm-state publisher", error));
+    			}
+		}
 
                 MqttSensorBrokerClient broker = brokerReference.get();
                 if (broker != null) {
@@ -108,6 +137,19 @@ public final class DashboardApp {
         JPanel content = new JPanel(new BorderLayout());
         content.add(dashboard, BorderLayout.CENTER);
         JPanel footer = new JPanel(new BorderLayout());
+	JButton pickupButton = new JButton("Request Pickup");
+	pickupButton.addActionListener(event -> {
+		try {
+			PickupRejection result = workflow.requestPickup();
+			feedback.setText(result == PickupRejection.NONE
+					? "Simulated pickup started"
+					: "Pickup rejected: " + result);
+			armState.setText("Arm: " + arm.getState());
+		} catch (RuntimeException error) {
+			reportError(feedback, error);
+		}
+	});
+	footer.add(pickupButton, BorderLayout.EAST);
         footer.add(armState, BorderLayout.WEST);
         footer.add(feedback, BorderLayout.CENTER);
         content.add(footer, BorderLayout.SOUTH);
@@ -115,6 +157,12 @@ public final class DashboardApp {
         frame.pack();
         frame.setLocationRelativeTo(null);
         frame.setVisible(true);
+	try {
+		statePublisher.set(new MqttArmStatePublisher(brokerUri));
+	} catch (org.eclipse.paho.client.mqttv3.MqttException error) {
+		reportError(feedback, new IllegalStateException(
+					"Unable to connect arm-state publisher", error));
+	}
 
         try {
             MqttSensorBrokerClient broker = new MqttSensorBrokerClient(
