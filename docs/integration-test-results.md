@@ -49,27 +49,37 @@ removes the observer.
 
 ## Actual verification results
 
-Run on 2026-12-16 with Temurin Java 25:
+Re-verified on 2026-12-17 with Temurin Java 25:
 
 | Command | Result |
 |---|---|
-| `mvn test` | Passed: 37 tests, 0 failures, 0 errors, 1 skipped |
-| `mvn -Dtest=MqttSensorBrokerFlowIT test` (with Compose services running) | Passed: 1 test; Docker simulator MQTT messages reached the Swing dashboard panel |
+| `mvn --batch-mode --no-transfer-progress test` | Passed: 87 tests, 0 failures, 0 errors, 2 skipped |
+| `mvn --batch-mode --no-transfer-progress -Dtest=PickupSafetyTest,SensorStatusTrackerTest,DashboardPanelTest,RobotWorkflowIntegrationTest test` | Passed: 18 tests, 0 failures, 0 errors, 2 skipped; covered unsafe pickup changes, stale/unavailable data, and connection loss |
+| `docker compose -f Dockerfile/docker-compose.yml up -d --force-recreate --wait` | Passed: broker healthy and simulator running from the current script |
+| `mvn --batch-mode --no-transfer-progress -Dtest=MqttSensorBrokerFlowIT test` | Passed: 1 test; Docker simulator MQTT messages, publisher timestamp, warning, and detection count reached the Swing dashboard panel |
 | `docker compose -f Dockerfile/docker-compose.yml config` | Passed |
 | `sh -n Dockerfile/simulator.sh` | Passed |
-| `docker compose -f Dockerfile/docker-compose.yml up -d --wait` | Passed: broker healthy and simulator running |
+| MCP initialize plus `tools/call` for `getRobotSafetyStatus` against the live broker | Passed: returned `distance: 5.0`, `temperatureC: 41.0`, `objectDetected: true`, and `safetyState: STOPPED` from a live MQTT update |
 
 The JUnit suite covers JSON parsing and routing, invalid-message handling,
 dashboard readings and warnings, detection transitions/counts, stale readings,
-and simulated subscriber-connection loss. The external MCP integration test is
-skipped. `MqttSensorBrokerFlowIT` used the running Docker simulator and broker;
-it observed live sensor messages through the MQTT client, workflow, and Swing
-dashboard panel in headless mode. The visible JFrame was not visually inspected.
+and subscriber-connection loss. The two skipped tests are the placeholder for
+an externally hosted MCP integration and a visible-window test that is skipped
+in headless mode. The local MCP server itself was verified manually with a real
+MCP initialize and tool call after it had consumed live broker messages.
+`MqttSensorBrokerFlowIT` observed live sensor messages through the MQTT client,
+workflow, and Swing dashboard panel in headless mode. The visible JFrame was not
+visually inspected.
 
 | Scenario | Expected | Actual |
 | --- | --- | --- |
 | Valid MQTT payloads | Current proximity and temperature reach the dashboard | Passed in live Docker simulator integration test |
 | Detection and threshold changes | Detection event count increments; above-threshold temperature warns | Passed in live Docker simulator integration test |
-| Stale or missing sensor data | Last reading is marked stale or unavailable | Passed in JUnit workflow/dashboard tests |
-| Simulated subscriber disconnect | Dashboard shows disconnected and unavailable readings | Passed in JUnit workflow tests |
+| Safe in-range pickup | Pickup enters `PICKING_UP` | Passed in `RobotWorkflowIntegrationTest` |
+| Out-of-range or unsafe temperature | Pickup is rejected and reports the reason | Passed in `PickupSafetyTest` and `RobotWorkflowIntegrationTest` |
+| Conditions change during pickup | Active pickup enters `STOPPED` | Passed for overheating, stale readings, and connection loss |
+| Stale or missing sensor data | Last reading is marked stale or unavailable, and pickup is blocked | Passed in focused JUnit workflow/dashboard tests |
+| Subscriber connection loss | Dashboard shows disconnected; readings become unavailable; active pickup stops | Passed in `RobotWorkflowIntegrationTest` and `DashboardPanelTest` |
+| Malformed message | Last valid reading remains unchanged | Passed in parser, handler, and subscriber tests |
 | Docker broker + simulator + Swing dashboard panel | Live MQTT updates reach rendered dashboard state | Passed by `MqttSensorBrokerFlowIT` |
+| Local MCP tool | Current robot status is returned after MQTT updates | Passed with a real MCP `tools/call` against the running local server |
