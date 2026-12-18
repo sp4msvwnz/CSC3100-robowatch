@@ -28,7 +28,12 @@
             <artifactId>junit-jupiter</artifactId>
             <version>${junit.version}</version>
             <scope>test</scope>
-        </dependency>
+    </dependency>
+    <dependency>
+	    <groupId>io.modelcontextprotocol.sdk</groupId>
+	    <artifactId>mcp</artifactId>
+	    <version>2.2.1</version>
+    </dependency>
     </dependencies>
 
     <build>
