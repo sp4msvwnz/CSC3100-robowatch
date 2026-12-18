@@ -52,6 +52,91 @@ panel path with:
 mvn -Dtest=MqttSensorBrokerFlowIT test
 ```
 
+## Temperature Feature Demonstration
+
+This demonstration shows the temperature CLI publishing a reading through
+MQTT and the Swing dashboard displaying an overheating warning.
+
+### 1. Start the MQTT broker
+
+From the repository root:
+
+```bash
+sudo docker compose -f Dockerfile/docker-compose.yml up -d --wait broker
+```
+
+If the automatic simulator is running, stop it so its readings do not
+overwrite the reading entered for this demonstration:
+
+```bash
+sudo docker compose -f Dockerfile/docker-compose.yml stop simulator
+```
+
+### 2. Build the project
+
+```bash
+mvn -DskipTests package
+mvn -q dependency:build-classpath -Dmdep.outputFile=target/classpath.txt
+```
+
+### 3. Start the Swing dashboard
+
+```bash
+java -cp "target/classes:$(cat target/classpath.txt)" \
+  com.robowatch.dashboard.DashboardApp 75 tcp://localhost:1883 10 10
+```
+
+The first argument sets the temperature threshold to 75°C. Leave the
+dashboard open.
+
+### 4. Watch MQTT messages
+
+In a second terminal, from the repository root:
+
+```bash
+sudo docker compose -f Dockerfile/docker-compose.yml exec broker \
+  mosquitto_sub -h localhost -t robowatch/sensors/temperature -v
+```
+
+Leave this terminal open to display messages received by the broker.
+
+### 5. Start the temperature CLI
+
+In a third terminal, from the repository root:
+
+```bash
+java -cp "target/classes:$(cat target/classpath.txt)" \
+  com.robowatch.temperature.TemperatureCli 75 tcp://localhost:1883
+```
+
+Enter `74`, then enter `85`.
+
+- At 74°C, the CLI should report `Overheating: false`.
+- At 85°C, the CLI should report `Overheating: true`.
+- The MQTT subscriber should display each reading as a JSON message.
+- The dashboard should display the temperature and show an overheating
+  warning for 85°C.
+
+### 6. Run the temperature tests
+
+```bash
+mvn -Dtest=SafetyMonitorTest,OverheatingStopTest test
+```
+
+These tests check the temperature threshold and stop-request behavior.
+
+### 7. Stop the services
+
+Press `Ctrl+D` to exit the temperature CLI and `Ctrl+C` to stop the MQTT
+subscriber. When the team is finished demonstrating Docker, run:
+
+```bash
+sudo docker compose -f Dockerfile/docker-compose.yml down
+```
+
+
+
+
 ## TEAM
 
 - Diego Martinez Parra
