@@ -13,10 +13,17 @@ sensors or control real hardware. See [the MQTT message contract](docs/mqtt-mess
 for topics and payloads.
 
 ```sh
+
 docker compose -f Dockerfile/docker-compose.yml up -d --wait
-mvn -DskipTests package
-mvn -q dependency:build-classpath -Dmdep.outputFile=target/classpath.txt
-java -cp "target/classes:$(cat target/classpath.txt)" com.robowatch.dashboard.DashboardApp 40 tcp://localhost:1883 10 10
+
+mvn -DskipTests install
+
+mvn -q -pl swing-dashboard dependency:build-classpath \
+  -Dmdep.outputFile=target/classpath.txt
+
+java -cp "swing-dashboard/target/classes:$(cat swing-dashboard/target/classpath.txt)" \
+  com.robowatch.dashboard.DashboardApp 40 tcp://localhost:1883 10 10
+
 ```
 
 The arguments are the temperature warning threshold in Celsius, broker URI,
@@ -36,20 +43,30 @@ docker compose -f Dockerfile/docker-compose.yml stop simulator
 docker compose -f Dockerfile/docker-compose.yml stop broker
 ```
 
-For manual in-memory testing without Docker, run
-`com.robowatch.integration.SimulatedWorkflowApp 40 10 10` after building.
+
+For manual in-memory testing without Docker, build the project first,
+then run:
+
+```sh
+java -cp "swing-dashboard/target/classes:$(cat swing-dashboard/target/classpath.txt)" \
+  com.robowatch.integration.SimulatedWorkflowApp 40 10 10
+```
 
 The MQTT message, dashboard, and workflow tests can be run with:
 
 ```sh
-mvn -Dtest=SensorMessageParserTest,MqttSensorMessageHandlerTest,MqttSensorSubscriberTest,DashboardPanelTest,RobotWorkflowIntegrationTest test
+mvn -pl sensor-arm-simulator,swing-dashboard -am \
+  -Dtest=SensorMessageParserTest,MqttSensorMessageHandlerTest,MqttSensorSubscriberTest,DashboardPanelTest,RobotWorkflowIntegrationTest \
+  -Dsurefire.failIfNoSpecifiedTests=false test
 ```
 
 With the Docker broker and simulator running, verify the live MQTT-to-Swing
 panel path with:
 
 ```sh
-mvn -Dtest=MqttSensorBrokerFlowIT test
+mvn -pl swing-dashboard -am \
+  -Dtest=MqttSensorBrokerFlowIT \
+  -Dsurefire.failIfNoSpecifiedTests=false test
 ```
 
 ## Temperature Feature Demonstration
@@ -75,14 +92,19 @@ sudo docker compose -f Dockerfile/docker-compose.yml stop simulator
 ### 2. Build the project
 
 ```bash
-mvn -DskipTests package
-mvn -q dependency:build-classpath -Dmdep.outputFile=target/classpath.txt
+mvn -DskipTests install
+
+mvn -q -pl swing-dashboard dependency:build-classpath \
+  -Dmdep.outputFile=target/classpath.txt
+
+mvn -q -pl sensor-arm-simulator dependency:build-classpath \
+  -Dmdep.outputFile=target/classpath.txt
 ```
 
 ### 3. Start the Swing dashboard
 
 ```bash
-java -cp "target/classes:$(cat target/classpath.txt)" \
+java -cp "swing-dashboard/target/classes:$(cat swing-dashboard/target/classpath.txt)" \
   com.robowatch.dashboard.DashboardApp 75 tcp://localhost:1883 10 10
 ```
 
@@ -105,7 +127,7 @@ Leave this terminal open to display messages received by the broker.
 In a third terminal, from the repository root:
 
 ```bash
-java -cp "target/classes:$(cat target/classpath.txt)" \
+java -cp "sensor-arm-simulator/target/classes:$(cat sensor-arm-simulator/target/classpath.txt)" \
   com.robowatch.temperature.TemperatureCli 75 tcp://localhost:1883
 ```
 
@@ -120,7 +142,8 @@ Enter `74`, then enter `85`.
 ### 6. Run the temperature tests
 
 ```bash
-mvn -Dtest=SafetyMonitorTest,OverheatingStopTest test
+mvn -pl common \
+  -Dtest=SafetyMonitorTest,OverheatingStopTest test
 ```
 
 These tests check the temperature threshold and stop-request behavior.

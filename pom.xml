@@ -3,9 +3,16 @@
     <modelVersion>4.0.0</modelVersion>
 
     <groupId>com.robowatch</groupId>
-    <artifactId>robowatch-dashboard</artifactId>
+    <artifactId>robowatch-parent</artifactId>
     <version>1.0-SNAPSHOT</version>
+    <packaging>pom</packaging>
 
+    <modules>
+	    <module>common</module>
+	    <module>sensor-arm-simulator</module>
+	    <module>swing-dashboard</module>
+	    <module>local-mcp-server</module>
+     </modules>
     <properties>
         <maven.compiler.release>17</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
