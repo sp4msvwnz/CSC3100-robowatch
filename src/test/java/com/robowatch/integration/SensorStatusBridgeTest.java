@@ -109,5 +109,36 @@ class SensorStatusBridgeTest {
             	assertEquals(SafetyState.WARNING, store.getStatus().getSafetyState());
         	}
     	}
+
+
+	/**
+ 	* Sprint 1 - Task #24
+ 	* Verifies the exact pickup-zone boundary.
+ 	*/
+	@Test
+	void detectsObjectExactlyAtPickupZoneBoundary() {
+
+    		try (SensorStatusBridge bridge = createBridge()) {
+
+        		subscriber.connectionChanged(true);
+
+        		// Pickup-zone limit = 10.0
+        		subscriber.acceptProximity(10.0);
+
+        		assertEquals(10.0, store.getStatus().getDistance());
+
+        		assertTrue(store.getStatus().isObjectDetected());
+
+        		assertEquals(ArmState.OBJECT_DETECTED, store.getStatus().getArmState());
+
+        		// Outside the boundary.
+        		subscriber.acceptProximity(10.1);
+
+        		assertFalse(store.getStatus().isObjectDetected());
+
+        		assertEquals(ArmState.IDLE, arm.getState());
+    		}
+	}
+
 }
 
